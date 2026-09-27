@@ -13,7 +13,7 @@ Vault compatibility bridge for the Akitos plugin network. Registers an economy p
 
 1. Install AkitosCore first.
 2. Install [Vault](https://www.spigotmc.org/resources/vault.34315/) if you want EssentialsX/LuckPerms (or any other Vault-integrated plugin) to read Akitos balances.
-3. Drop `AkitosVault-21.2.0.jar` into your `plugins/` folder.
+3. Drop `AkitosVault-21.2.1.jar` into your `plugins/` folder.
 4. Restart the server.
 
 Vault is a soft dependency. If it isn't installed, AkitosVault logs a warning on startup and does not register an economy provider, AkitosCore's own economy keeps working normally either way.
