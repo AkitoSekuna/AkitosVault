@@ -6,7 +6,7 @@
 
     <groupId>com.akito_sekuna</groupId>
     <artifactId>AkitosVault</artifactId>
-    <version>21.2.1</version>
+    <version>21.2.2</version>
 
     <properties>
         <maven.compiler.release>21</maven.compiler.release>

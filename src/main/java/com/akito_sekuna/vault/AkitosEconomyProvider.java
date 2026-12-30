@@ -37,7 +37,7 @@ public class AkitosEconomyProvider implements Economy {
 
     @Override
     public int fractionalDigits() {
-        return 1;
+        return 0; // AkitosCore balances and payments are whole numbers
     }
 
     @Override
@@ -91,7 +91,7 @@ public class AkitosEconomyProvider implements Economy {
     public EconomyResponse withdrawPlayer(OfflinePlayer player, double amount) {
         boolean success = plugin.getCoreAPI().getEconomy().take(player.getUniqueId(), amount);
         if (success) {
-            return new EconomyResponse(amount, getBalance(player), EconomyResponse.ResponseType.SUCCESS, null);
+            return new EconomyResponse(Math.round(amount), getBalance(player), EconomyResponse.ResponseType.SUCCESS, null);
         }
         return new EconomyResponse(0, getBalance(player), EconomyResponse.ResponseType.FAILURE, "Insufficient funds or invalid amount.");
     }
@@ -103,8 +103,12 @@ public class AkitosEconomyProvider implements Economy {
 
     @Override
     public EconomyResponse depositPlayer(OfflinePlayer player, double amount) {
+        // give() returns nothing, so a payment Core would reject has to be reported here.
+        if (!Double.isFinite(amount) || (amount != 0 && amount < 1)) {
+            return new EconomyResponse(0, getBalance(player), EconomyResponse.ResponseType.FAILURE, "Invalid amount, the minimum payment is 1.");
+        }
         plugin.getCoreAPI().getEconomy().give(player.getUniqueId(), amount);
-        return new EconomyResponse(amount, getBalance(player), EconomyResponse.ResponseType.SUCCESS, null);
+        return new EconomyResponse(Math.round(amount), getBalance(player), EconomyResponse.ResponseType.SUCCESS, null);
     }
 
     @Override
@@ -156,7 +160,7 @@ public class AkitosEconomyProvider implements Economy {
         com.akito_sekuna.core.api.BankResult result = plugin.getCoreAPI().getBank().withdraw(name, amount);
         double balance = plugin.getCoreAPI().getBank().getBalance(name);
         if (result == com.akito_sekuna.core.api.BankResult.SUCCESS) {
-            return new EconomyResponse(amount, balance, EconomyResponse.ResponseType.SUCCESS, null);
+            return new EconomyResponse(Math.round(amount), balance, EconomyResponse.ResponseType.SUCCESS, null);
         }
         return new EconomyResponse(0, balance, EconomyResponse.ResponseType.FAILURE, result.name());
     }
@@ -166,7 +170,7 @@ public class AkitosEconomyProvider implements Economy {
         com.akito_sekuna.core.api.BankResult result = plugin.getCoreAPI().getBank().deposit(name, amount);
         double balance = plugin.getCoreAPI().getBank().getBalance(name);
         if (result == com.akito_sekuna.core.api.BankResult.SUCCESS) {
-            return new EconomyResponse(amount, balance, EconomyResponse.ResponseType.SUCCESS, null);
+            return new EconomyResponse(Math.round(amount), balance, EconomyResponse.ResponseType.SUCCESS, null);
         }
         return new EconomyResponse(0, balance, EconomyResponse.ResponseType.FAILURE, result.name());
     }
