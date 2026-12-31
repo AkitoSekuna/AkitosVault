@@ -70,7 +70,19 @@ public class Main extends JavaPlugin implements AkitosAddon {
                 ServicePriority.Highest
         );
 
+        if (getServer().getPluginManager().getPlugin("Essentials") != null) registerEssentialsListener();
+
         getLogger().info("AkitosVault v" + getPluginMeta().getVersion() + " enabled: economy registered with Vault.");
+    }
+
+    private void registerEssentialsListener() {
+        try {
+            Class.forName("net.essentialsx.api.v2.events.PreTransactionEvent");
+        } catch (ClassNotFoundException e) {
+            getLogger().warning("This EssentialsX version is too old for the /pay minimum check, update to 2.22.0 or newer.");
+            return;
+        }
+        getServer().getPluginManager().registerEvents(new EssentialsPayListener(this), this);
     }
 
     @Override

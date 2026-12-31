@@ -12,6 +12,9 @@ import java.util.List;
  */
 public class AkitosEconomyProvider implements Economy {
 
+    /** Keeps a total like 9.9999999999 (floating point error for 10) from losing 1 when rounded down. */
+    private static final double ROUNDING_TOLERANCE = 1e-6;
+
     private final Main plugin;
 
     public AkitosEconomyProvider(Main plugin) {
@@ -107,8 +110,11 @@ public class AkitosEconomyProvider implements Economy {
         if (!Double.isFinite(amount) || (amount != 0 && amount < 1)) {
             return new EconomyResponse(0, getBalance(player), EconomyResponse.ResponseType.FAILURE, "Invalid amount, the minimum payment is 1.");
         }
-        plugin.getCoreAPI().getEconomy().give(player.getUniqueId(), amount);
-        return new EconomyResponse(Math.round(amount), getBalance(player), EconomyResponse.ResponseType.SUCCESS, null);
+        // Rounded down, never up: Essentials changes a balance by withdrawing all of it and
+        // depositing the new total, so rounding 9.5 up to 10 would undo a 0.5 charge.
+        double whole = Math.floor(amount + ROUNDING_TOLERANCE);
+        plugin.getCoreAPI().getEconomy().give(player.getUniqueId(), whole);
+        return new EconomyResponse(whole, getBalance(player), EconomyResponse.ResponseType.SUCCESS, null);
     }
 
     @Override
